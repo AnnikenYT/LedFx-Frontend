@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import useStore from '../../../../store/useStore'
 import useNowPlayingEngine from '../../../../hooks/useNowPlayingEngine'
+import { useSubscription } from '../../../../utils/Websocket/WebSocketProvider'
 import GradientPicker from './GradientPicker'
 
 const GradientPickerWrapper = ({
@@ -12,6 +13,7 @@ const GradientPickerWrapper = ({
   wrapperStyle
 }: any) => {
   const updateEffect = useStore((state) => state.updateEffect)
+  const getVirtual = useStore((state) => state.getVirtual)
   const virtuals = useStore((state) => state.virtuals)
   const colors = useStore((state) => state.colors)
   const getColors = useStore((state) => state.getColors)
@@ -31,25 +33,27 @@ const GradientPickerWrapper = ({
   const supportsAlbum =
     title === 'gradient' && (source === 'auto' || source === 'manual' || source === 'album')
   useNowPlayingEngine(supportsAlbum)
+  useSubscription('now_playing_gradient_changed', ({ gradient }) => {
+    // Global automation writes the effect config without emitting effect_set.
+    if (supportsAlbum && source === 'auto' && gradient) getVirtual(virtId)
+  })
   const playing = useStore((state) => state.nowPlayingState)
   const settings = playing?.config.gradient
   const followsGlobal =
-    settings?.enabled && (!settings.virtual_ids.length || settings.virtual_ids.includes(virtId))
+    source === 'auto' &&
+    !!settings?.enabled &&
+    (!settings.virtual_ids.length || settings.virtual_ids.includes(virtId))
+  const setGradientSource = (gradientSource: 'auto' | 'manual' | 'album') => {
+    if (!virtual?.effect?.type) return
+    updateEffect(virtual.id, virtual.effect.type, { gradient_source: gradientSource }, false)
+  }
   const album = supportsAlbum
     ? {
-        enabled: source === 'album' || (source === 'auto' && !!followsGlobal),
+        enabled: source === 'album',
+        followsGlobal,
         gradient: settings ? playing?.artwork?.gradients?.[settings.variant]?.gradient : undefined,
-        toggle: (enabled: boolean) => {
-          if (!virtual?.effect?.type) return
-          updateEffect(
-            virtual.id,
-            virtual.effect.type,
-            {
-              gradient_source: enabled ? 'album' : 'manual'
-            },
-            false
-          )
-        }
+        toggle: (enabled: boolean) => setGradientSource(enabled ? 'album' : 'manual'),
+        useGlobal: source !== 'auto' ? () => setGradientSource('auto') : undefined
       }
     : undefined
 

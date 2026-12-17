@@ -7,8 +7,10 @@ export interface GradientPickerProps {
   isGradient?: boolean
   album?: {
     enabled: boolean
+    followsGlobal?: boolean
     gradient?: string
     toggle: (enabled: boolean) => void
+    useGlobal?: () => void
   }
   wrapperStyle?: CSSProperties
   colors?: any

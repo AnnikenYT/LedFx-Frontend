@@ -26,7 +26,8 @@ export const initialSubscriptions = [
   { event_type: 'audio_device_list_changed', id: 9017 },
   { event_type: 'now_playing_gradient_changed', id: 9018 },
   { event_type: 'silence_scene_entered', id: 9019 },
-  { event_type: 'silence_scene_exited', id: 9020 }
+  { event_type: 'silence_scene_exited', id: 9020 },
+  { event_type: 'now_playing_cleared', id: 9021 }
 ]
 
 // A declarative "recipe" for how to handle incoming events.
@@ -92,6 +93,7 @@ export const handlerConfig = {
   clients_updated: 'clients_updated',
   song_detected: true,
   now_playing_gradient_changed: true,
+  now_playing_cleared: true,
   silence_scene_entered: true,
   silence_scene_exited: true,
   client_broadcast: (data: any) => ({

@@ -24,9 +24,11 @@ const useNowPlayingEngine = (enabled = true) => {
 
   // A variant switched elsewhere produces no track change, so this event is the
   // only signal for it - and it also fires when artwork lands late.
-  useSubscription('now_playing_gradient_changed', () => {
+  const refresh = () => {
     if (enabled) getNowPlaying()
-  })
+  }
+  useSubscription('now_playing_gradient_changed', refresh)
+  useSubscription('now_playing_cleared', refresh)
 }
 
 export default useNowPlayingEngine

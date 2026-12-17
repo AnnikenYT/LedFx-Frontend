@@ -86,6 +86,8 @@ const GradientPicker = ({
     setPickerBgColorInt(normalizeGradient(pickerBgColor))
   }, [pickerBgColor, setPickerBgColorInt])
 
+  const activeGradient = (album?.enabled && album.gradient) || pickerBgColorInt
+
   return (
     <div
       className={`${classes.wrapper} step-effect-${index} gradient-picker`}
@@ -104,11 +106,12 @@ const GradientPicker = ({
       <label className="MuiFormLabel-root" style={{ background: theme.palette.background.paper }}>
         {title && title.replaceAll('_', ' ').replaceAll('background', 'bg').replaceAll('name', '')}
         {album?.enabled && ' · Album art'}
+        {album?.followsGlobal && ' · Global'}
       </label>
       {}
       <div
         className={classes.picker}
-        style={{ background: (album?.enabled && album.gradient) || pickerBgColorInt }}
+        style={{ background: activeGradient }}
         aria-describedby={id}
         onClick={handleClick}
       />
@@ -160,20 +163,22 @@ const GradientPicker = ({
               />
             </label>
           )}
-          {album?.enabled ? (
+          {album && (album.enabled || album.followsGlobal) ? (
             <div style={{ width: '100%', padding: 6 }}>
               <div
                 style={{
-                  background: album.gradient || pickerBgColorInt,
+                  background: activeGradient,
                   height: 54,
                   borderRadius: 6,
                   marginBottom: 8
                 }}
               />
               <Typography variant="body2" color="text.secondary">
-                {album.gradient
-                  ? 'Follows the playing album.'
-                  : 'Waiting for artwork. Using your saved gradient.'}
+                {album.followsGlobal
+                  ? 'Follows the global setting when artwork or the gradient variant changes.'
+                  : album.gradient
+                    ? 'Follows the playing album.'
+                    : 'Waiting for artwork. Using your saved gradient.'}
               </Typography>
               <Button fullWidth onClick={() => album.toggle(false)} sx={{ mt: 1 }}>
                 Use manual gradient
@@ -273,6 +278,17 @@ const GradientPicker = ({
                 />
               </div>
             </>
+          )}
+          {album?.useGlobal && (
+            <Button
+              variant="text"
+              size="small"
+              color="inherit"
+              onClick={album.useGlobal}
+              sx={{ mt: 0.5 }}
+            >
+              Use global setting
+            </Button>
           )}
         </div>
       </Popper>
