@@ -142,7 +142,9 @@ const SchemaForm = ({
                 />
               )
             case 'audioDevice': {
-              // "System default", when the field is nullable (also with no devices, no enum)
+              // Sendspin has no system default: the user must select a server.
+              const sendspinOnly =
+                !!audioOptions?.length && audioOptions.every((o) => o.label.startsWith('SENDSPIN:'))
               const none = w.nullable ? nullOption(f) : undefined
               const current = model?.[s.id]
               // the known devices, plus a stored one the store doesn't list (unplugged) once loaded
@@ -180,7 +182,11 @@ const SchemaForm = ({
                     className={classes.bladeSelect}
                     id="grouped-select"
                   >
-                    {none && <MenuItem value={NULL_OPTION}>{none.label}</MenuItem>}
+                    {none && (
+                      <MenuItem value={NULL_OPTION}>
+                        {sendspinOnly ? 'Select an audio device' : none.label}
+                      </MenuItem>
+                    )}
                     {extra.map((o) => (
                       <MenuItem key={`extra-${o.value}`} value={o.value as number}>
                         {o.label}
